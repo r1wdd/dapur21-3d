@@ -55,11 +55,11 @@ const smallScreen = () => innerWidth < 760;
     { ...MENUS[9], desc: "Kuah soto hangat gurih dengan suwiran ayam — favorit buat makan siang." },
     { ...MENUS[6], desc: "Lele goreng garing plus sambal dan lalapan segar, klasik yang selalu habis." },
   ];
-  document.getElementById("flipGrid").innerHTML = best.map((m) => `
+  document.getElementById("flipGrid").innerHTML = best.map((m, i) => `
     <figure class="flip" tabindex="0" aria-label="${m.name}, ketuk untuk detail">
       <div class="flip-inner">
-        <div class="flip-face flip-front"><img src="${menuImg(m)}" alt="${m.name}" loading="lazy">
-          <figcaption><small>Best seller</small>${m.name}</figcaption></div>
+        <div class="flip-face flip-front"><span class="flip-rank">${i + 1}</span><img src="${menuImg(m)}" alt="${m.name}" loading="lazy">
+          <figcaption><small>Best seller #${i + 1}</small>${m.name}</figcaption></div>
         <div class="flip-face flip-back"><h3>${m.name}</h3><p>${m.desc}</p>
           <a class="btn btn-wa btn-small" href="${waLink(`Halo Warung Dapur21, saya mau pesan ${m.name}.`)}" target="_blank" rel="noopener">Pesan via WhatsApp</a>
         </div>
@@ -195,6 +195,32 @@ const LAYERS = [
     `<li data-layer="${i}"><strong>${i + 1}. ${l.name}</strong><span>${l.desc}</span></li>`).join("");
 })();
 
+/* Anatomi: lapisan foto lingkaran HTML/CSS, slider memisahkan vertikal */
+(function anatomiUI() {
+  const stack = document.getElementById("anatomiStack");
+  const slider = document.getElementById("anatomiSlider");
+  const items = [...document.querySelectorAll("#layerList li")];
+  const discPhotos = ["bakci", "tumiscm", "ayamgp", "sotoayam", "tumiskg", null];
+  stack.innerHTML = LAYERS.map((l, i) => `
+    <div class="anatomi-disc${discPhotos[i] ? "" : " plate"}" data-disc="${i}" style="z-index:${LAYERS.length - i}">
+      <div class="disc-img">${discPhotos[i] ? `<img src="assets/menu/${discPhotos[i]}.jpg" alt="${l.name}">` : ""}</div>
+      <span class="anatomi-tag">${i + 1}. ${l.name}</span>
+    </div>`).join("");
+  const discs = [...stack.querySelectorAll(".anatomi-disc")];
+  function apply() {
+    const v = slider.value / 100;
+    discs.forEach((d, i) => {
+      const spread = (LAYERS.length - 1 - i) * v * 92 - v * 230;
+      const shrink = 1 - v * .16;
+      d.style.transform = `translateY(${spread}px) rotateX(${v * 52}deg) scale(${shrink})`;
+    });
+    const active = Math.min(LAYERS.length - 1, Math.floor(v * LAYERS.length));
+    items.forEach((li, i) => li.classList.toggle("active", v > 0 && i === LAYERS.length - 1 - active));
+    discs.forEach((d, i) => d.classList.toggle("active", v > 0 && i === LAYERS.length - 1 - active));
+  }
+  slider.addEventListener("input", apply); apply();
+})();
+
 /* ================= Prasmanan fallback (mobile) ================= */
 document.getElementById("prasmananFallback").innerHTML =
   MENUS.map((m) => `<img src="${menuImg(m)}" alt="${m.name}" loading="lazy">`).join("");
@@ -303,9 +329,10 @@ function textTexture(text, bg, fg, w = 512, h = 160, size = 64) {
   return t;
 }
 const texLoader = new THREE.TextureLoader();
-function photoTexture(file) {
+function photoTexture(file, zoom = 1) {
   const t = texLoader.load(`assets/menu/${file}.jpg`);
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  if (zoom > 1) { const k = 1 / zoom; t.repeat.set(k, k); t.offset.set((1 - k) / 2, (1 - k) / 2); }
   return t;
 }
 function makeSteam(scene, origin, count = 36, size = .3) {
@@ -402,11 +429,11 @@ sceneFactories.etalase = (stage) => {
   scene.background = new THREE.Color(0xfff3df);
   scene.fog = new THREE.Fog(0xfff3df, 24, 42);
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 100);
-  camera.position.set(7.6, 5.6, 10.2);
+  camera.position.set(6.2, 4.7, 8.4);
   baseLights(scene);
   const warm = new THREE.PointLight(0xffc93c, 12, 12);
   warm.position.set(-2, 5.4, 2.5); scene.add(warm);
-  const controls = orbit(stage, camera, new THREE.Vector3(-.4, 2.7, 0));
+  const controls = orbit(stage, camera, new THREE.Vector3(-.3, 3.0, 0));
 
   const floor = new THREE.Mesh(new THREE.CircleGeometry(11, 48), MAT.krem2);
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
@@ -418,6 +445,12 @@ sceneFactories.etalase = (stage) => {
     box(.8, .09, .09, MAT.cokelat, -3.3 + i * 3.3, 1.62, 1.9, scene);
     box(2.7, .62, .06, MAT.oranye2, -3.3 + i * 3.3, .78, 1.83, scene);
   }
+  // Panel + garis vertikal di muka counter agar tidak bidang polos
+  const panelMat = new THREE.MeshStandardMaterial({ color: 0xd6451a, roughness: .68 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0xffc93c, roughness: .5 });
+  for (let i = 0; i < 9; i++) box(.09, 1.72, .05, panelMat, -4.4 + i * 1.1, 1.2, 1.82, scene);
+  box(9.9, .1, .06, trimMat, 0, 2.08, 1.82, scene);
+  box(9.9, .1, .06, MAT.cokelat, 0, .34, 1.82, scene);
   const label = new THREE.Mesh(new THREE.PlaneGeometry(2.5, .62),
     new THREE.MeshBasicMaterial({ map: textTexture("DAPUR 21", "#e8501e", "#fff7ea", 512, 128, 72) }));
   label.position.set(0, .78, 1.87); scene.add(label);
@@ -440,10 +473,11 @@ sceneFactories.etalase = (stage) => {
   let trayIndex = 0;
   function foodTray(x, y, z) {
     const g = new THREE.Group(); g.position.set(x, y, z); scene.add(g);
-    box(1.7, .14, 1.15, MAT.baja, 0, .07, 0, g);
-    const top = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 1.0),
-      new THREE.MeshStandardMaterial({ map: photoTexture(trayPhotos[trayIndex++ % 6]), roughness: .5 }));
-    top.rotation.x = -Math.PI / 2; top.position.y = .15; top.receiveShadow = true; g.add(top);
+    const warmSteel = new THREE.MeshStandardMaterial({ color: 0xcbb59a, roughness: .38, metalness: .45 });
+    box(1.92, .3, 1.34, warmSteel, 0, .15, 0, g);
+    const top = new THREE.Mesh(new THREE.PlaneGeometry(1.78, 1.2),
+      new THREE.MeshStandardMaterial({ map: photoTexture(trayPhotos[trayIndex++ % 6], 1.5), roughness: .5 }));
+    top.rotation.x = -Math.PI / 2; top.position.y = .31; top.receiveShadow = true; g.add(top);
   }
   for (const x of [-3.9, -1.7, .5]) { foodTray(x, 2.46, -.4); foodTray(x, 4.01, -.4); }
   for (const x of [-3.4, 0]) {
@@ -455,11 +489,11 @@ sceneFactories.etalase = (stage) => {
 
   // Kompor + panci
   box(2.9, .62, 2.1, MAT.cokelat, 3.55, 2.77, -.55, scene);
-  cyl(.95, .95, .1, MAT.tan, 3.55, 3.12, -.55, scene);
-  cyl(.82, .72, .95, MAT.baja, 3.55, 3.62, -.55, scene);
-  cyl(.88, .88, .16, MAT.krem, 3.55, 4.17, -.55, scene);
-  ball(.17, MAT.cokelat, 3.55, 4.38, -.55, scene);
-  const steam = makeSteam(scene, new THREE.Vector3(3.55, 4.45, -.55));
+  cyl(.72, .72, .1, MAT.tan, 3.55, 3.12, -.55, scene);
+  cyl(.62, .54, .72, MAT.baja, 3.55, 3.52, -.55, scene);
+  cyl(.67, .67, .13, MAT.krem, 3.55, 3.94, -.55, scene);
+  ball(.13, MAT.cokelat, 3.55, 4.1, -.55, scene);
+  const steam = makeSteam(scene, new THREE.Vector3(3.55, 4.18, -.55), 28, .24);
 
   // Rel + nampan saji + kartu menu
   const STATIONS = [
@@ -596,9 +630,9 @@ sceneFactories.nasibox = (stage) => {
   scene.background = new THREE.Color(0xfff3df);
   scene.fog = new THREE.Fog(0xfff3df, 20, 36);
   const camera = new THREE.PerspectiveCamera(38, 1, .1, 100);
-  camera.position.set(5.6, 5.8, 7.6);
+  camera.position.set(6.4, 6.6, 9.2);
   baseLights(scene);
-  const controls = orbit(stage, camera, new THREE.Vector3(0, .8, 0), { speed: .45 });
+  const controls = orbit(stage, camera, new THREE.Vector3(0, 1.15, -.5), { speed: .45 });
 
   const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 44), MAT.krem2);
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
@@ -613,12 +647,12 @@ sceneFactories.nasibox = (stage) => {
   box(.16, 1.0, 4.0, karton, -2.62, .6, 0, boxGroup);
   box(.16, 1.0, 4.0, karton, 2.62, .6, 0, boxGroup);
   // Tutup terbuka miring ke belakang
-  const lid = box(5.4, .14, 4.0, kartonDalam, 0, 1.9, -3.1, boxGroup);
-  lid.rotation.x = -1.05;
-  const lidLabel = new THREE.Mesh(new THREE.PlaneGeometry(2.6, .8),
-    new THREE.MeshBasicMaterial({ map: textTexture("DAPUR 21", "#e8c48d", "#3a2415", 512, 160, 76) }));
-  lidLabel.position.set(0, 2.62, -3.62); lidLabel.rotation.x = -1.05 + Math.PI;
-  lidLabel.rotation.y = Math.PI; boxGroup.add(lidLabel);
+  const lidTop = new THREE.MeshStandardMaterial({
+    map: textTexture("DAPUR 21 · NASI BOX", "#e8c48d", "#3a2415", 640, 200, 62), roughness: .9 });
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(5.0, .12, 3.1),
+    [karton, karton, lidTop, kartonDalam, karton, karton]);
+  lid.position.set(0, 1.78, -2.85); lid.rotation.x = -.92;
+  lid.castShadow = true; boxGroup.add(lid);
   // Sekat: nasi besar kiri, tiga sekat kanan
   box(.14, .8, 3.7, kartonDalam, -.2, .55, 0, boxGroup);
   box(2.5, .8, .14, kartonDalam, 1.25, .55, -.62, boxGroup);
@@ -630,12 +664,22 @@ sceneFactories.nasibox = (stage) => {
   daun.rotation.x = -Math.PI / 2; daun.position.y = .24; daun.receiveShadow = true;
   boxGroup.add(daun);
   // Nasi: gundukan krem + permukaan foto soto/nasi
-  const nasi = ball(1.05, MAT.krem, -1.45, .5, 0, boxGroup);
-  nasi.scale.set(1.05, .5, 1.55);
-  const nasiTop = new THREE.Mesh(new THREE.CircleGeometry(.98, 36),
-    new THREE.MeshStandardMaterial({ map: photoTexture("sotoayam"), roughness: .55 }));
-  nasiTop.rotation.x = -Math.PI / 2; nasiTop.position.set(-1.45, .98, 0);
-  nasiTop.scale.set(1, 1.45, 1); boxGroup.add(nasiTop);
+  const nasiTex = (() => {
+    const c = document.createElement("canvas"); c.width = c.height = 256;
+    const g = c.getContext("2d"); g.fillStyle = "#fff6e6"; g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 2400; i++) {
+      g.fillStyle = ["#ffffff", "#f3e5c8", "#e9d5ae"][i % 3];
+      g.save(); g.translate(Math.random() * 256, Math.random() * 256);
+      g.rotate(Math.random() * Math.PI); g.fillRect(-4, -1.2, 8, 2.4); g.restore();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2);
+    t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const nasi = new THREE.Mesh(new THREE.SphereGeometry(1.02, 36, 24),
+    new THREE.MeshStandardMaterial({ map: nasiTex, roughness: .8, bumpMap: nasiTex, bumpScale: .5 }));
+  nasi.position.set(-1.45, .42, 0); nasi.scale.set(1.02, .62, 1.5);
+  nasi.castShadow = true; nasi.receiveShadow = true; boxGroup.add(nasi);
   const slots = [
     { key: "lauk", x: 1.25, z: -1.25 },
     { key: "pendamping", x: 1.25, z: 0 },
@@ -656,7 +700,7 @@ sceneFactories.nasibox = (stage) => {
       slots.forEach((slot) => {
         const opt = NASIBOX[slot.key][state[slot.key]];
         slot.mat.color.setHex(opt.color);
-        slot.topMat.map = photoTexture(opt.file);
+        slot.topMat.map = photoTexture(opt.file, 1.9);
         slot.topMat.needsUpdate = true;
         slot.pop = 1;
       });
@@ -688,7 +732,7 @@ sceneFactories.prasmanan = (stage) => {
   const camera = new THREE.PerspectiveCamera(42, 1, .1, 100);
   baseLights(scene, 2.1);
   const warm = new THREE.PointLight(0xffc93c, 20, 20);
-  warm.position.set(0, 5.5, 4.5); scene.add(warm);
+  warm.position.set(0, 4.4, 4.2); scene.add(warm);
 
   const SPACING = 3.5;
   const tableLength = SPACING * (MENUS.length - 1) + 7;
@@ -696,9 +740,9 @@ sceneFactories.prasmanan = (stage) => {
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(tableLength + 26, 14),
     new THREE.MeshStandardMaterial({ color: 0x103626, roughness: 1 }));
   wall.position.set(0, 5.5, -4.6); wall.receiveShadow = true; scene.add(wall);
-  const slatMat = new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: .9 });
-  for (let x = -tableLength / 2; x <= tableLength / 2; x += 2.4)
-    box(.5, 9.5, .18, slatMat, x, 4.6, -4.45, scene);
+  // Panel dinding lebar bernuansa, tanpa tiang vertikal
+  for (let x = -tableLength / 2; x <= tableLength / 2; x += 7)
+    box(6.4, 7.6, .1, new THREE.MeshStandardMaterial({ color: 0x143d2a, roughness: 1 }), x, 4.2, -4.5, scene);
   // Meja kayu panjang memenuhi frame
   const woodTex = (() => {
     const c = document.createElement("canvas"); c.width = 512; c.height = 128;
@@ -720,7 +764,7 @@ sceneFactories.prasmanan = (stage) => {
     new THREE.MeshStandardMaterial({ map: woodTex, roughness: .8 }), 0, 1.02, 0, scene);
   box(tableLength, .14, 4.55, MAT.oranye, 0, .82, 0, scene); // lis oranye meja
   for (let i = 0; i < 7; i++)
-    box(.4, .85, 3.4, MAT.cokelat, -tableLength / 2 + 2.4 + i * (tableLength - 4.8) / 6, .42, 0, scene);
+    box(.42, .95, 3.4, MAT.cokelat, -tableLength / 2 + 2.4 + i * (tableLength - 4.8) / 6, .475, 0, scene);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(tableLength + 34, 34),
     new THREE.MeshStandardMaterial({ color: 0x081f15, roughness: 1 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
@@ -729,10 +773,10 @@ sceneFactories.prasmanan = (stage) => {
   const bulbMat = new THREE.MeshStandardMaterial({
     color: 0xffc93c, emissive: 0xffb52e, emissiveIntensity: 1.8 });
   for (let x = -tableLength / 2 + 3; x <= tableLength / 2 - 2; x += 7) {
-    cyl(.03, .03, 2.6, MAT.cokelat, x, 7.6, -.6, scene, 8);
+    cyl(.03, .03, 1.7, MAT.cokelat, x, 5.9, -.6, scene, 8);
     const shade = new THREE.Mesh(new THREE.ConeGeometry(.62, .55, 24, 1, true), MAT.oranye);
-    shade.position.set(x, 6.35, -.6); shade.castShadow = true; scene.add(shade);
-    const bulb = ball(.17, bulbMat, x, 6.12, -.6, scene); bulb.castShadow = false;
+    shade.position.set(x, 5.05, -.6); shade.castShadow = true; scene.add(shade);
+    const bulb = ball(.17, bulbMat, x, 4.82, -.6, scene); bulb.castShadow = false;
   }
 
   // 16 piring besar bertekstur foto asli, tanpa label 3D
@@ -768,8 +812,8 @@ sceneFactories.prasmanan = (stage) => {
       progress += (target - progress) * (1 - Math.exp(-dt / .25));
       const firstX = plates[0].x, lastX = plates[plates.length - 1].x;
       const camX = firstX + (lastX - firstX) * progress;
-      camera.position.set(camX, 3.9, 7.4);
-      camera.lookAt(camX, 1.15, -.3);
+      camera.position.set(camX, 3.05, 6.3);
+      camera.lookAt(camX, 1.0, -.3);
       warm.position.x = camX;
       const idx = Math.round(progress * (MENUS.length - 1));
       if (idx !== shownIndex) {
@@ -794,7 +838,7 @@ sceneFactories.tumpeng = (stage) => {
   scene.background = new THREE.Color(0xfff3df);
   scene.fog = new THREE.Fog(0xfff3df, 18, 34);
   const camera = new THREE.PerspectiveCamera(38, 1, .1, 100);
-  camera.position.set(0, 4.8, 9.6);
+  camera.position.set(0, 4.2, 9.2);
   baseLights(scene);
   const controls = orbit(stage, camera, new THREE.Vector3(0, 1.5, 0), { speed: .55 });
 
@@ -836,11 +880,11 @@ sceneFactories.tumpeng = (stage) => {
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
   })();
-  const coneGeo = new THREE.ConeGeometry(1.6, 3.2, 48, 6);
+  const coneGeo = new THREE.ConeGeometry(2.0, 2.05, 48, 6);
   const posAttr = coneGeo.attributes.position;
   for (let i = 0; i < posAttr.count; i++) {
     const y = posAttr.getY(i);
-    if (y > -1.55 && y < 1.55) {
+    if (y > -.98 && y < .98) {
       const n = 1 + (Math.sin(i * 12.9898) * 43758.5453 % 1) * .035;
       posAttr.setX(i, posAttr.getX(i) * n);
       posAttr.setZ(i, posAttr.getZ(i) * n);
@@ -849,27 +893,41 @@ sceneFactories.tumpeng = (stage) => {
   coneGeo.computeVertexNormals();
   const cone = new THREE.Mesh(coneGeo,
     new THREE.MeshStandardMaterial({ map: riceTex, roughness: .75, bumpMap: riceTex, bumpScale: .6 }));
-  cone.position.y = 1.92; cone.castShadow = true; group.add(cone);
-  const chiliTop = new THREE.Mesh(new THREE.ConeGeometry(.15, .75, 10), MAT.oranye);
-  chiliTop.position.y = 3.72; chiliTop.rotation.z = .45; group.add(chiliTop);
-  ball(.14, MAT.hijau, .18, 3.55, 0, group);
+  cone.position.y = 1.34; cone.castShadow = true; group.add(cone);
+  const chiliTop = new THREE.Mesh(new THREE.ConeGeometry(.09, .42, 10),
+    new THREE.MeshStandardMaterial({ color: 0xd63a1e, roughness: .45 }));
+  chiliTop.position.set(.1, 2.52, 0); chiliTop.rotation.z = .8; group.add(chiliTop);
+  ball(.13, MAT.hijau, -.14, 2.42, .08, group);
+  for (let i = 0; i < 6; i++) { // telur puyuh mengelilingi dasar tumpeng
+    const a = i / 6 * Math.PI * 2 + .4;
+    const egg = ball(.17, new THREE.MeshStandardMaterial({ color: 0xf3ddba, roughness: .55 }),
+      Math.cos(a) * 2.08, .48, Math.sin(a) * 2.08, group);
+    egg.scale.set(1, 1.18, 1);
+  }
 
   // Lauk sekeliling: piring kecil bertekstur foto asli, 3 kelompok = 3 paket
   const groupPhotos = [["ayambkr", "ayamgp"], ["ayamkp", "lele"], ["tumisbcs", "tumiskg"]];
   const laukGroups = groupPhotos.map((photos, gi) => {
     const g = new THREE.Group(); group.add(g);
+    const jitter = [.12, -.18, .2, -.08];
     for (let i = 0; i < 4; i++) {
-      const a = (gi / 3 + i / 12) * Math.PI * 2;
-      const px = Math.cos(a) * 2.55, pz = Math.sin(a) * 2.55;
-      cyl(.68, .5, .14, MAT.krem, px, .38, pz, g, 28);
-      const top = new THREE.Mesh(new THREE.CircleGeometry(.6, 28),
-        new THREE.MeshStandardMaterial({ map: photoTexture(photos[i % 2]), roughness: .5 }));
-      top.rotation.x = -Math.PI / 2; top.position.set(px, .46, pz);
-      top.userData.paket = gi; g.add(top);
+      const a = (gi / 3 + i / 12) * Math.PI * 2 + jitter[i] * .35;
+      const rr = 2.62 + jitter[i];
+      const px = Math.cos(a) * rr, pz = Math.sin(a) * rr;
+      const leaf = cyl(.78, .78, .05, new THREE.MeshStandardMaterial({ color: 0x2e7d46, roughness: .85 }), px, .34, pz, g, 24);
+      leaf.scale.set(1.15, 1, .9); leaf.rotation.y = a;
+      const mound = new THREE.Mesh(new THREE.SphereGeometry(.62, 26, 18),
+        new THREE.MeshStandardMaterial({ map: photoTexture(photos[i % 2], 1.6), roughness: .6 }));
+      mound.position.set(px, .5, pz);
+      mound.scale.set(1.12, .58, .95); mound.rotation.y = a * 2;
+      mound.castShadow = true; mound.userData.paket = gi; g.add(mound);
+      for (let k = 0; k < 3; k++) // taburan cabai/daun kecil di atas gundukan
+        ball(.07, k % 2 ? MAT.hijau : MAT.oranye,
+          px + Math.sin(a + k * 2.1) * .3, .84, pz + Math.cos(a + k * 2.1) * .26, g);
     }
     return g;
   });
-  const steam = makeSteam(scene, new THREE.Vector3(0, 4.0, 0), 22, .24);
+  const steam = makeSteam(scene, new THREE.Vector3(0, 2.75, 0), 18, .2);
 
   // Partikel bumbu kecil halus melayang
   const BUMBU = 70, bPos = new Float32Array(BUMBU * 3), bSeed = [];
@@ -922,17 +980,17 @@ sceneFactories.peta = (stage) => {
   scene.background = new THREE.Color(0xeaf2dc);
   scene.fog = new THREE.Fog(0xeaf2dc, 24, 44);
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 100);
-  camera.position.set(9.5, 8.6, 12.5);
+  camera.position.set(8.2, 7.0, 10.8);
   baseLights(scene);
-  const controls = orbit(stage, camera, new THREE.Vector3(-.6, 2.0, 0), { speed: .35 });
+  const controls = orbit(stage, camera, new THREE.Vector3(-.5, 1.7, .2), { speed: .35 });
 
   // Tanah + jalan
   const ground = new THREE.Mesh(new THREE.CircleGeometry(11, 44),
     new THREE.MeshStandardMaterial({ color: 0xd9e6c8, roughness: 1 }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-  box(20, .06, 2.6, new THREE.MeshStandardMaterial({ color: 0x4a4a4a, roughness: .95 }), 0, .03, 3.6, scene);
+  box(15.5, .06, 2.6, new THREE.MeshStandardMaterial({ color: 0x4a4a4a, roughness: .95 }), 0, .03, 3.6, scene);
   for (let i = 0; i < 9; i++)
-    box(1.1, .08, .18, MAT.krem, -8 + i * 2, .05, 3.6, scene);
+    box(1.1, .08, .18, MAT.krem, -7 + i * 1.75, .05, 3.6, scene);
   box(2.2, .06, 6.5, new THREE.MeshStandardMaterial({ color: 0x5a5a5a, roughness: .95 }), 1.8, .03, .4, scene);
 
   // Bangunan warung: dinding krem, atap oranye, papan nama, etalase
@@ -944,7 +1002,7 @@ sceneFactories.peta = (stage) => {
   const sign = new THREE.Mesh(new THREE.BoxGeometry(4.1, .95, .14),
     [MAT.kuning, MAT.kuning, MAT.kuning, MAT.kuning,
      new THREE.MeshBasicMaterial({ map: textTexture("DAPUR 21", "#ffc93c", "#3a2415", 640, 160, 84) }), MAT.kuning]);
-  sign.position.set(0, 2.95, 1.86); sign.castShadow = true; warung.add(sign);
+  sign.position.set(0, 2.42, 1.98); sign.castShadow = true; warung.add(sign);
   box(3.6, 1.5, .5, MAT.kaca, -.6, 1.05, 1.85, warung); // etalase kaca
   box(3.8, .16, .7, MAT.oranye, -.6, 1.88, 1.85, warung);
   box(1.0, 2.0, .12, MAT.cokelat, 1.9, 1.0, 1.84, warung); // pintu
@@ -955,7 +1013,7 @@ sceneFactories.peta = (stage) => {
     box(.8, .8, .12, new THREE.MeshStandardMaterial({ color: 0xbfe3ef, roughness: .2, metalness: .3 }), wx, 1.75, 1.85, warung);
     box(.06, .8, .13, MAT.cokelat, wx, 1.75, 1.86, warung);
   }
-  const awning = box(4.6, .1, 1.15, MAT.oranye2, -.4, 2.18, 2.25, warung);
+  const awning = box(4.2, .1, 1.0, MAT.oranye2, -.6, 2.02, 2.2, warung);
   awning.rotation.x = .38;
   for (let i = 0; i < 3; i++) { // meja luar
     cyl(.55, .55, .1, MAT.krem, -2.2 + i * 1.7, .78, 3.1, warung, 20);
@@ -969,7 +1027,7 @@ sceneFactories.peta = (stage) => {
   }
 
   // Pin lokasi berdenyut di atas warung
-  const pin = new THREE.Group(); pin.position.set(-1.2, 5.6, -1.4); scene.add(pin);
+  const pin = new THREE.Group(); pin.position.set(-1.2, 4.95, -1.4); scene.add(pin);
   const pinHead = ball(.55, MAT.oranye, 0, .35, 0, pin);
   const pinTip = new THREE.Mesh(new THREE.ConeGeometry(.34, .95, 20), MAT.oranye);
   pinTip.rotation.x = Math.PI; pinTip.position.y = -.35; pinTip.castShadow = true; pin.add(pinTip);
@@ -980,7 +1038,7 @@ sceneFactories.peta = (stage) => {
 
   // Rute: garis putus-putus jelas dari jalan utama ke warung + satu titik berjalan
   const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-9.5, .16, 3.6),
+    new THREE.Vector3(-7.2, .16, 3.6),
     new THREE.Vector3(-3, .16, 3.6),
     new THREE.Vector3(1.8, .16, 3.4),
     new THREE.Vector3(1.8, .16, .6),
@@ -1000,8 +1058,7 @@ sceneFactories.peta = (stage) => {
   return {
     resize() { const { w, h } = resize(); camera.aspect = w / h; camera.updateProjectionMatrix(); },
     tick(t, dt) {
-      pin.position.y = 5.6 + Math.sin(t * 2) * .2;
-      pin.rotation.y = t * .8;
+      pin.position.y = 4.95 + Math.sin(t * 2) * .14;
       const p = (t % 1.8) / 1.8;
       pulse.scale.setScalar(1 + p * 2.6);
       pulse.material.opacity = .6 * (1 - p);
