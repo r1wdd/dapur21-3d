@@ -42,14 +42,16 @@
       </div>
       <p class="status" id="statusBuka" role="status">Memeriksa jam buka…</p>
     </div>
-    <div class="stage stage-hero" data-scene="hero" aria-label="Piring Ayam Geprek 3D berputar">
-      <img class="stage-fallback" src="assets/menu/ayamgp.jpg" alt="Ayam Geprek Dapur21">
-      <span class="stage-badge">BEST SELLER — Ayam Geprek</span>
+    <div class="hero-photo">
+      <div class="stage stage-hero" data-scene="hero" aria-label="Foto Ayam Geprek Dapur21 dengan partikel bumbu melayang">
+        <img class="hero-img" src="assets/menu/ayamgp.jpg" alt="Ayam Geprek Dapur21">
+      </div>
+      <span class="stage-badge">BEST SELLER<br><strong>Ayam Geprek</strong></span>
     </div>
     <div class="info-bar">
-      <span>🕖 Setiap hari 07.00–17.00 WIB</span>
-      <span>📍 Jl. Sukaati Permai 2 No. 2, Pasirluyu, Bandung 40254</span>
-      <span>🛵 ShopeeFood · GrabFood · GoFood · WhatsApp</span>
+      <span><b>Jam buka</b> Setiap hari 07.00–17.00 WIB</span>
+      <span><b>Alamat</b> Jl. Sukaati Permai 2 No. 2, Pasirluyu, Bandung 40254</span>
+      <span><b>Pesan antar</b> ShopeeFood · GrabFood · GoFood · WhatsApp</span>
     </div>
   </section>
 
@@ -147,10 +149,10 @@
         <h2>Susuri <span class="script">mejanya</span></h2>
         <p>Terus gulir — kamera menyusuri 16 piring menu di meja panjang.</p>
       </div>
-      <div class="stage stage-wide" data-scene="prasmanan">
+      <div class="stage stage-wide stage-prasmanan" data-scene="prasmanan">
         <div class="stage-fallback prasmanan-fallback" id="prasmananFallback"></div>
-        <div class="hud"><strong id="prasmananTitle">Ayam Bakar</strong><span id="prasmananText">Piring 1 dari 16</span></div>
       </div>
+      <div class="prasmanan-panel"><strong id="prasmananTitle">Ayam Bakar</strong><span id="prasmananText">Piring 1 dari 16</span><em>Terus gulir untuk menyusuri meja</em></div>
     </div>
   </section>
 
@@ -181,10 +183,10 @@
       <h2>Lapar? <span class="script">Pesan saja</span></h2>
     </div>
     <div class="order-grid">
-      <a class="order-card" href="https://dapur21.my.id" target="_blank" rel="noopener"><strong>ShopeeFood</strong><span>Buka tautan pemesanan di dapur21.my.id</span></a>
-      <a class="order-card" href="https://dapur21.my.id" target="_blank" rel="noopener"><strong>GrabFood</strong><span>Buka tautan pemesanan di dapur21.my.id</span></a>
-      <a class="order-card" href="https://dapur21.my.id" target="_blank" rel="noopener"><strong>GoFood</strong><span>Buka tautan pemesanan di dapur21.my.id</span></a>
-      <a class="order-card order-wa" href="https://wa.me/6282118634634?text=Halo%20Warung%20Dapur21%2C%20saya%20mau%20pesan." target="_blank" rel="noopener"><strong>WhatsApp</strong><span>0821-1863-4634 — pesan langsung ke warung</span></a>
+      <a class="order-card order-shopee" href="https://dapur21.my.id" target="_blank" rel="noopener"><small>Pesan antar</small><strong>ShopeeFood</strong><span>Cari Warung Dapur21, pilih menu favoritmu, biar kurir yang jalan.</span><b>Buka tautan pemesanan →</b></a>
+      <a class="order-card order-grab" href="https://dapur21.my.id" target="_blank" rel="noopener"><small>Pesan antar</small><strong>GrabFood</strong><span>Menu rumahan hangat sampai depan pintu, tanpa antre di warung.</span><b>Buka tautan pemesanan →</b></a>
+      <a class="order-card order-gojek" href="https://dapur21.my.id" target="_blank" rel="noopener"><small>Pesan antar</small><strong>GoFood</strong><span>Lapar di jam makan siang? Pesan dari kantor atau rumah saja.</span><b>Buka tautan pemesanan →</b></a>
+      <a class="order-card order-wa" href="https://wa.me/6282118634634?text=Halo%20Warung%20Dapur21%2C%20saya%20mau%20pesan." target="_blank" rel="noopener"><small>Langsung ke warung</small><strong>WhatsApp</strong><span>0821-1863-4634 — tanya menu hari ini, nasi box, dan catering.</span><b>Chat sekarang →</b></a>
     </div>
   </section>
 
@@ -200,7 +202,12 @@
       </div>
       <div class="kontak-panel">
         <p><strong>Warung Dapur21</strong><br>Jl. Sukaati Permai 2 No. 2, Pasirluyu,<br>Kota Bandung 40254</p>
-        <p>🕖 Buka setiap hari 07.00–17.00 WIB<br>📱 WhatsApp 0821-1863-4634<br>📷 Instagram <a href="https://www.instagram.com/warung.d21" target="_blank" rel="noopener">@warung.d21</a></p>
+        <dl class="kontak-list">
+          <div><dt>Jam buka</dt><dd>Setiap hari 07.00–17.00 WIB</dd></div>
+          <div><dt>WhatsApp</dt><dd>0821-1863-4634</dd></div>
+          <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/warung.d21" target="_blank" rel="noopener">@warung.d21</a></dd></div>
+          <div><dt>Layanan</dt><dd>Nasi box · Tumpeng · Catering · Prasmanan</dd></div>
+        </dl>
         <div class="hero-cta">
           <a class="btn btn-primary" href="https://www.google.com/maps/search/?api=1&query=Warung+Dapur+21+Jl.+Sukaati+Permai+2+No.+2+Bandung" target="_blank" rel="noopener">Buka di Google Maps</a>
           <a class="btn btn-wa" href="https://wa.me/6282118634634" target="_blank" rel="noopener">Chat WhatsApp</a>
