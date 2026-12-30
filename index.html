@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warung Dapur21 — Hidangan Rumah dengan Kebahagiaan | Website 3D</title>
+<meta name="description" content="Prototype website 3D Warung Dapur21, Bandung. Hidangan rumah dengan kebahagiaan — nasi box, catering, tumpeng. Buka setiap hari 07.00–17.00 WIB.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="#atas">Warung <strong>DAPUR21</strong></a>
+  <nav aria-label="Navigasi utama">
+    <a href="#etalase">Etalase 3D</a>
+    <a href="#menu">Menu</a>
+    <a href="#nasibox">Nasi Box</a>
+    <a href="#prasmanan">Prasmanan</a>
+    <a href="#pesan">Pesan Antar</a>
+    <a href="#kontak">Kontak</a>
+  </nav>
+  <a class="btn btn-wa btn-small" href="https://wa.me/6282118634634?text=Halo%20Warung%20Dapur21%2C%20saya%20mau%20pesan." target="_blank" rel="noopener">Pesan via WhatsApp</a>
+</header>
+
+<main id="atas">
+
+  <!-- 1. HERO — Piring Melayang -->
+  <section class="hero" id="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Sukaati, Bandung · sejak 2019</p>
+      <h1>WARUNG<br>DAPUR21<br><span class="script">hidangan rumah</span></h1>
+      <p class="lead">Hidangan Rumah dengan Kebahagiaan — masakan rumahan segar dari Sukaati, Bandung, dimasak hangat dadakan.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#menu">Lihat Menu</a>
+        <a class="btn btn-wa" href="https://wa.me/6282118634634?text=Halo%20Warung%20Dapur21%2C%20saya%20mau%20pesan%20Ayam%20Geprek." target="_blank" rel="noopener">Pesan Ayam Geprek via WhatsApp</a>
+      </div>
+      <p class="status" id="statusBuka" role="status">Memeriksa jam buka…</p>
+    </div>
+    <div class="stage stage-hero" data-scene="hero" aria-label="Piring Ayam Geprek 3D berputar">
+      <img class="stage-fallback" src="assets/menu/ayamgp.jpg" alt="Ayam Geprek Dapur21">
+      <span class="stage-badge">BEST SELLER — Ayam Geprek</span>
+    </div>
+    <div class="info-bar">
+      <span>🕖 Setiap hari 07.00–17.00 WIB</span>
+      <span>📍 Jl. Sukaati Permai 2 No. 2, Pasirluyu, Bandung 40254</span>
+      <span>🛵 ShopeeFood · GrabFood · GoFood · WhatsApp</span>
+    </div>
+  </section>
+
+  <!-- Marquee -->
+  <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marqueeTrack"></div></div>
+
+  <!-- 2. ETALASE 3D -->
+  <section class="section section-cream" id="etalase">
+    <div class="section-head">
+      <p class="eyebrow eyebrow-dark">Etalase 3D interaktif</p>
+      <h2>Intip etalase <span class="script script-orange">warungnya</span></h2>
+      <p>Seret untuk memutar, klik nampan saji atau tombol menu — nampannya meluncur ke stasiun menu pilihanmu.</p>
+    </div>
+    <div class="stage stage-wide" data-scene="etalase">
+      <img class="stage-fallback" src="assets/img/etalase-final.png" alt="Figur etalase Warung Dapur21">
+      <div class="hud"><strong id="etalaseTitle">Ayam Geprek</strong><span id="etalaseText">Stasiun 1 dari 3</span></div>
+      <div class="stage-controls" role="group" aria-label="Pilih menu etalase">
+        <button type="button" data-etalase="0" aria-pressed="true">Ayam Geprek</button>
+        <button type="button" data-etalase="1" aria-pressed="false">Ayam Bakar</button>
+        <button type="button" data-etalase="2" aria-pressed="false">Soto Ayam</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. ANATOMI AYAM GEPREK -->
+  <section class="section section-dark" id="anatomi">
+    <div class="section-head">
+      <p class="eyebrow">Anatomi menu</p>
+      <h2>Bedah <span class="script">Ayam Geprek</span></h2>
+      <p>Geser slidernya — lapisan gepreknya terpisah satu per satu.</p>
+    </div>
+    <div class="anatomi-grid">
+      <div class="stage stage-tall" data-scene="anatomi">
+        <img class="stage-fallback" src="assets/menu/ayamgp.jpg" alt="Ayam Geprek Dapur21">
+      </div>
+      <div class="anatomi-panel">
+        <label for="anatomiSlider">Pisahkan lapisan</label>
+        <input type="range" id="anatomiSlider" min="0" max="100" value="0">
+        <ul class="layer-list" id="layerList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. BEST SELLER flip card -->
+  <section class="section section-cream" id="best">
+    <div class="section-head">
+      <p class="eyebrow eyebrow-dark">Best seller</p>
+      <h2>Yang paling <span class="script script-orange">dicari</span></h2>
+      <p>Arahkan kursor / ketuk kartunya untuk membalik.</p>
+    </div>
+    <div class="flip-grid" id="flipGrid"></div>
+  </section>
+
+  <!-- 5. DAFTAR MENU -->
+  <section class="section section-dark" id="menu">
+    <div class="section-head">
+      <p class="eyebrow">Daftar menu</p>
+      <h2>16 menu <span class="script">dapur kami</span></h2>
+      <p>Foto asli menu Dapur21. Harga dan ketersediaan hari ini silakan tanya via WhatsApp.</p>
+    </div>
+    <div class="menu-tools">
+      <div class="filter-row" role="group" aria-label="Filter kategori" id="filterRow"></div>
+      <input type="search" id="menuSearch" placeholder="Cari menu… (mis. tumis)" aria-label="Cari menu">
+    </div>
+    <div class="menu-grid" id="menuGrid"></div>
+    <p class="menu-empty" id="menuEmpty" hidden>Menu tidak ditemukan. Coba kata lain, atau tanya via WhatsApp.</p>
+  </section>
+
+  <!-- 6. NASI BOX INTERAKTIF -->
+  <section class="section section-cream" id="nasibox">
+    <div class="section-head">
+      <p class="eyebrow eyebrow-dark">Nasi box interaktif</p>
+      <h2>Racik isi <span class="script script-orange">nasi boxmu</span></h2>
+      <p>Pilih lauk, pendamping, dan sayurnya — kotaknya berubah mengikuti pilihanmu.</p>
+    </div>
+    <div class="nasibox-grid">
+      <div class="stage stage-tall" data-scene="nasibox">
+        <img class="stage-fallback" src="assets/menu/ayambkr.jpg" alt="Ayam Bakar Dapur21">
+      </div>
+      <div class="nasibox-panel">
+        <fieldset><legend>Lauk utama</legend><div class="choice-row" data-choice="lauk"></div></fieldset>
+        <fieldset><legend>Pendamping</legend><div class="choice-row" data-choice="pendamping"></div></fieldset>
+        <fieldset><legend>Sayur</legend><div class="choice-row" data-choice="sayur"></div></fieldset>
+        <p class="nasibox-summary" id="nasiboxSummary"></p>
+        <a class="btn btn-wa" id="nasiboxCta" href="#" target="_blank" rel="noopener">Pesan kombinasi ini via WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. MEJA PRASMANAN 3D -->
+  <section class="section section-dark section-prasmanan" id="prasmanan">
+    <div class="prasmanan-sticky">
+      <div class="section-head">
+        <p class="eyebrow">Meja prasmanan 3D</p>
+        <h2>Susuri <span class="script">mejanya</span></h2>
+        <p>Terus gulir — kamera menyusuri 16 piring menu di meja panjang.</p>
+      </div>
+      <div class="stage stage-wide" data-scene="prasmanan">
+        <div class="stage-fallback prasmanan-fallback" id="prasmananFallback"></div>
+        <div class="hud"><strong id="prasmananTitle">Ayam Bakar</strong><span id="prasmananText">Piring 1 dari 16</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. TUMPENG BERPUTAR -->
+  <section class="section section-cream" id="tumpeng">
+    <div class="section-head">
+      <p class="eyebrow eyebrow-dark">Untuk acara</p>
+      <h2>Tumpeng <span class="script script-orange">berputar</span></h2>
+      <p>Klik lauknya atau tombol paket untuk info nasi box, tumpeng, dan catering.</p>
+    </div>
+    <div class="tumpeng-grid">
+      <div class="stage stage-tall" data-scene="tumpeng">
+        <img class="stage-fallback" src="assets/menu/ayamkp.jpg" alt="Ayam Kampung Dapur21">
+      </div>
+      <div class="tumpeng-panel">
+        <div class="choice-row" role="group" aria-label="Pilih paket" id="paketRow"></div>
+        <h3 id="paketTitle"></h3>
+        <p id="paketText"></p>
+        <a class="btn btn-primary" id="paketCta" href="#" target="_blank" rel="noopener">Tanya paket ini via WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. PESAN ANTAR -->
+  <section class="section section-dark" id="pesan">
+    <div class="section-head">
+      <p class="eyebrow">Pesan antar</p>
+      <h2>Lapar? <span class="script">Pesan saja</span></h2>
+    </div>
+    <div class="order-grid">
+      <a class="order-card" href="https://dapur21.my.id" target="_blank" rel="noopener"><strong>ShopeeFood</strong><span>Buka tautan pemesanan di dapur21.my.id</span></a>
+      <a class="order-card" href="https://dapur21.my.id" target="_blank" rel="noopener"><strong>GrabFood</strong><span>Buka tautan pemesanan di dapur21.my.id</span></a>
+      <a class="order-card" href="https://dapur21.my.id" target="_blank" rel="noopener"><strong>GoFood</strong><span>Buka tautan pemesanan di dapur21.my.id</span></a>
+      <a class="order-card order-wa" href="https://wa.me/6282118634634?text=Halo%20Warung%20Dapur21%2C%20saya%20mau%20pesan." target="_blank" rel="noopener"><strong>WhatsApp</strong><span>0821-1863-4634 — pesan langsung ke warung</span></a>
+    </div>
+  </section>
+
+  <!-- 10. PETA 3D MINI WARUNG -->
+  <section class="section section-cream" id="kontak">
+    <div class="section-head">
+      <p class="eyebrow eyebrow-dark">Kontak & lokasi</p>
+      <h2>Mampir ke <span class="script script-orange">warungnya</span></h2>
+    </div>
+    <div class="peta-grid">
+      <div class="stage stage-tall" data-scene="peta">
+        <img class="stage-fallback" src="assets/img/etalase-final.png" alt="Etalase Warung Dapur21">
+      </div>
+      <div class="kontak-panel">
+        <p><strong>Warung Dapur21</strong><br>Jl. Sukaati Permai 2 No. 2, Pasirluyu,<br>Kota Bandung 40254</p>
+        <p>🕖 Buka setiap hari 07.00–17.00 WIB<br>📱 WhatsApp 0821-1863-4634<br>📷 Instagram <a href="https://www.instagram.com/warung.d21" target="_blank" rel="noopener">@warung.d21</a></p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="https://www.google.com/maps/search/?api=1&query=Warung+Dapur+21+Jl.+Sukaati+Permai+2+No.+2+Bandung" target="_blank" rel="noopener">Buka di Google Maps</a>
+          <a class="btn btn-wa" href="https://wa.me/6282118634634" target="_blank" rel="noopener">Chat WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p><strong>Warung DAPUR21</strong> — Hidangan Rumah dengan Kebahagiaan</p>
+  <p>Prototype website 3D · <a href="https://dapur21.my.id">dapur21.my.id</a> · © Dapur21</p>
+</footer>
+
+<canvas id="trail" aria-hidden="true"></canvas>
+<script type="module" src="main.js"></script>
+</body>
+</html>
