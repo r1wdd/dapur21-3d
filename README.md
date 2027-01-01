@@ -2,7 +2,7 @@
 
 Prototype satu halaman yang menggabungkan semua konsep 3D Three.js untuk
 Warung Dapur21 (Bandung) ke dalam satu website. Tanpa build step:
-HTML + CSS + JavaScript module, Three.js via CDN (jsdelivr, three@0.160.0).
+HTML + CSS + JavaScript module, Three.js via CDN (jsdelivr, three@0.185.1).
 
 ## Konsep yang terpasang (urutan halaman)
 
@@ -35,7 +35,8 @@ HTML + CSS + JavaScript module, Three.js via CDN (jsdelivr, three@0.160.0).
 ## Performa / mobile
 
 - Setiap scene Three.js lazy-init saat section mendekat viewport
-  (IntersectionObserver) dan render pause saat tidak terlihat.
+  (IntersectionObserver), render pause saat tidak terlihat, dan scene
+  di-dispose setelah keluar viewport (maks. 3 renderer hidup).
 - DPR dibatasi maks 1.5 (hero 2).
 - Di layar < 760px atau `prefers-reduced-motion`, scene berat (etalase,
   prasmanan) diganti fallback gambar/grid yang tetap rapi; cursor trail mati.
@@ -48,7 +49,8 @@ HTML + CSS + JavaScript module, Three.js via CDN (jsdelivr, three@0.160.0).
 ```
 index.html          struktur halaman
 style.css           gaya (hijau gelap/krem/oranye/kuning, editorial)
-main.js             data menu, UI, dan semua scene Three.js
+ui.js               data menu dan UI (tanpa Three.js)
+scenes.js           semua scene Three.js
 assets/menu/*.jpg   16 foto menu dark moody (700px)
 assets/img/         figur etalase final (fallback)
 ```
