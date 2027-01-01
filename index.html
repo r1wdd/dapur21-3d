@@ -5,12 +5,49 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Warung Dapur21 — Hidangan Rumah dengan Kebahagiaan | Website 3D</title>
 <meta name="description" content="Prototype website 3D Warung Dapur21, Bandung. Hidangan rumah dengan kebahagiaan — nasi box, catering, tumpeng. Buka setiap hari 07.00–17.00 WIB.">
+<meta name="theme-color" content="#0c2a1e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c2a1e'/%3E%3Ccircle cx='32' cy='32' r='19' fill='%23fff7ea'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23e8501e'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23ffc93c'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Warung Dapur21">
+<meta property="og:title" content="Warung Dapur21 — Hidangan Rumah dengan Kebahagiaan">
+<meta property="og:description" content="Masakan rumahan segar dari Sukaati, Bandung. Nasi box, tumpeng, catering, dan prasmanan. Buka setiap hari 07.00–17.00 WIB.">
+<meta property="og:url" content="https://dapur21.my.id/">
+<meta property="og:image" content="https://dapur21.my.id/assets/menu/ayamgp.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Warung Dapur21 — Hidangan Rumah dengan Kebahagiaan">
+<meta name="twitter:description" content="Masakan rumahan segar dari Sukaati, Bandung. Buka setiap hari 07.00–17.00 WIB.">
+<meta name="twitter:image" content="https://dapur21.my.id/assets/menu/ayamgp.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Restaurant",
+  "name": "Warung Dapur21",
+  "slogan": "Hidangan Rumah dengan Kebahagiaan",
+  "url": "https://dapur21.my.id/",
+  "telephone": "+62 821-1863-4634",
+  "servesCuisine": "Indonesian",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Jl. Sukaati Permai 2 No. 2, Pasirluyu",
+    "addressLocality": "Bandung",
+    "postalCode": "40254",
+    "addressCountry": "ID"
+  },
+  "openingHoursSpecification": {
+    "@type": "OpeningHoursSpecification",
+    "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+    "opens": "07:00",
+    "closes": "17:00"
+  },
+  "sameAs": ["https://www.instagram.com/warung.d21"]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/"}}
 </script>
 </head>
 <body>
@@ -44,7 +81,7 @@
     </div>
     <div class="hero-photo">
       <div class="stage stage-hero" data-scene="hero" aria-label="Foto Ayam Geprek Dapur21 dengan partikel bumbu melayang">
-        <img class="hero-img" src="assets/menu/ayamgp.jpg" alt="Ayam Geprek Dapur21">
+        <img class="hero-img" src="assets/menu/ayamgp.jpg" alt="Ayam Geprek Dapur21" fetchpriority="high">
       </div>
       <span class="stage-badge">BEST SELLER<br><strong>Ayam Geprek</strong></span>
     </div>
@@ -224,6 +261,7 @@
 </footer>
 
 <canvas id="trail" aria-hidden="true"></canvas>
-<script type="module" src="main.js"></script>
+<script type="module" src="ui.js"></script>
+<script type="module" src="scenes.js"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
   --wa:#128c4a; --radius:20px; --wrap:1440px;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
 body{margin:0;font-family:Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--hijau);color:var(--krem);overflow-x:hidden;font-size:17px}
 a{color:inherit}
 img{max-width:100%;display:block}
@@ -20,6 +20,8 @@ h2 .script{font-size:1.12em}
 .btn-primary{background:var(--kuning);color:var(--cokelat)}
 .btn-wa{background:var(--wa);color:#fff}
 .btn-small{padding:10px 17px;font-size:15px}
+:focus-visible{outline:3px solid var(--kuning);outline-offset:3px;border-radius:6px}
+.section-cream :focus-visible,.menu-card :focus-visible{outline-color:var(--oranye)}
 
 /* Header */
 .site-header{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:26px;padding:14px clamp(20px,3vw,48px);background:rgba(12,42,30,.94);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,247,234,.16)}
@@ -117,6 +119,9 @@ h2 .script{font-size:1.12em}
 .menu-card figcaption{padding:16px 18px;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .menu-card strong{font-size:20px}
 .menu-card span{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#c23c10;white-space:nowrap}
+.menu-card figcaption{flex-wrap:wrap}
+.menu-order{flex-basis:100%;text-align:center;background:var(--wa);color:#fff;font-weight:800;font-size:15px;text-decoration:none;padding:11px 16px;border-radius:999px;margin-top:4px}
+.menu-order:hover{filter:brightness(1.08)}
 .menu-empty{max-width:var(--wrap);margin:22px auto 0;color:#f3e7cf;font-size:18px}
 
 /* Panel nasi box / tumpeng / kontak */
@@ -169,6 +174,7 @@ h2 .script{font-size:1.12em}
 }
 /* Mobile: scene berat fallback, layout satu kolom */
 @media (max-width:760px){
+  html{scroll-padding-top:172px}
   body{font-size:16px}
   .site-header{flex-wrap:wrap;gap:10px}
   .site-header nav{order:3;width:100%;overflow-x:auto;padding-bottom:4px}
@@ -193,6 +199,9 @@ h2 .script{font-size:1.12em}
   html{scroll-behavior:auto}
   .marquee-track,.stage-hero::before{animation:none}
   .flip-inner{transition:none}
+  .btn,.order-card{transition:none}
+  .section-prasmanan{height:auto}
+  .prasmanan-sticky{position:static}
 }
 
 #pesan{padding-bottom:40px}

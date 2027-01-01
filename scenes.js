@@ -1,260 +1,12 @@
+/* Warung Dapur21 — scene Three.js. Dimuat setelah ui.js; state
+   bersama ada di window.D21. Kalau CDN Three.js gagal, file ini
+   saja yang gagal dan UI tetap jalan. */
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-/* ================= Data ================= */
-const WA = "6282118634634";
-const waLink = (text) => `https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
-
-const MENUS = [
-  { file: "ayambkr", name: "Ayam Bakar", cat: "Ayam" },
-  { file: "ayamgp", name: "Ayam Geprek", cat: "Ayam" },
-  { file: "ayamkatsu", name: "Ayam Katsu", cat: "Ayam" },
-  { file: "ayamkp", name: "Ayam Kampung", cat: "Ayam" },
-  { file: "ayampyt", name: "Ayam Penyet", cat: "Ayam" },
-  { file: "bakci", name: "Bakci", cat: "Spesial" },
-  { file: "lele", name: "Pecel Lele", cat: "Spesial" },
-  { file: "pps", name: "Pepes Ikan", cat: "Kuah & Pepes" },
-  { file: "sop", name: "Sayur Sop", cat: "Kuah & Pepes" },
-  { file: "sotoayam", name: "Soto Ayam", cat: "Kuah & Pepes" },
-  { file: "tumisbcs", name: "Tumis Buncis", cat: "Tumis & Sayur" },
-  { file: "tumiscm", name: "Tumis Cumi Cabe Ijo", cat: "Tumis & Sayur" },
-  { file: "tumiskg", name: "Tumis Kangkung", cat: "Tumis & Sayur" },
-  { file: "tumiskp", name: "Tumis Kacang Panjang", cat: "Tumis & Sayur" },
-  { file: "tumispd", name: "Tumis Spesial", cat: "Tumis & Sayur" },
-  { file: "tumissn", name: "Tumis Soun Kecap", cat: "Tumis & Sayur" },
-];
-const menuImg = (m) => `assets/menu/${m.file}.jpg`;
-
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const smallScreen = () => innerWidth < 760;
-
-/* ================= Status buka/tutup (WIB) ================= */
-(function statusBuka() {
-  const el = document.getElementById("statusBuka");
-  const now = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
-  const mins = now.getHours() * 60 + now.getMinutes();
-  const open = mins >= 7 * 60 && mins < 17 * 60;
-  el.className = "status " + (open ? "open" : "closed");
-  el.innerHTML = `<span class="dot"></span>${open
-    ? "Sedang buka — sampai 17.00 WIB hari ini"
-    : "Sedang tutup — buka lagi 07.00 WIB"} · Setiap hari 07.00–17.00 WIB`;
-})();
-
-/* ================= Marquee ================= */
-(function marquee() {
-  const names = MENUS.map((m) => m.name).join(" ✦ ") + " ✦ ";
-  document.getElementById("marqueeTrack").innerHTML =
-    `<span>${names}</span><span>${names}</span>`;
-})();
-
-/* ================= Best Seller flip card ================= */
-(function flipCards() {
-  const best = [
-    { ...MENUS[1], desc: "Ayam crispy digeprek sambal bawang segar, disajikan hangat dengan nasi dan lalapan." },
-    { ...MENUS[0], desc: "Ayam bakar bumbu rumahan, dibakar dadakan sampai harum, sambalnya nendang." },
-    { ...MENUS[9], desc: "Kuah soto hangat gurih dengan suwiran ayam — favorit buat makan siang." },
-    { ...MENUS[6], desc: "Lele goreng garing plus sambal dan lalapan segar, klasik yang selalu habis." },
-  ];
-  document.getElementById("flipGrid").innerHTML = best.map((m, i) => `
-    <figure class="flip" tabindex="0" aria-label="${m.name}, ketuk untuk detail">
-      <div class="flip-inner">
-        <div class="flip-face flip-front"><span class="flip-rank">${i + 1}</span><img src="${menuImg(m)}" alt="${m.name}" loading="lazy">
-          <figcaption><small>Best seller #${i + 1}</small>${m.name}</figcaption></div>
-        <div class="flip-face flip-back"><h3>${m.name}</h3><p>${m.desc}</p>
-          <a class="btn btn-wa btn-small" href="${waLink(`Halo Warung Dapur21, saya mau pesan ${m.name}.`)}" target="_blank" rel="noopener">Pesan via WhatsApp</a>
-        </div>
-      </div>
-    </figure>`).join("");
-  document.querySelectorAll(".flip").forEach((card) => {
-    card.addEventListener("click", (e) => { if (!e.target.closest("a")) card.classList.toggle("flipped"); });
-    card.addEventListener("keydown", (e) => { if (e.key === "Enter") card.classList.toggle("flipped"); });
-  });
-})();
-
-/* ================= Daftar menu: filter + search ================= */
-(function menuGrid() {
-  const cats = ["Semua", ...new Set(MENUS.map((m) => m.cat))];
-  const filterRow = document.getElementById("filterRow");
-  const grid = document.getElementById("menuGrid");
-  const empty = document.getElementById("menuEmpty");
-  const search = document.getElementById("menuSearch");
-  let activeCat = "Semua";
-
-  filterRow.innerHTML = cats.map((c) =>
-    `<button type="button" data-cat="${c}" aria-pressed="${c === activeCat}">${c}</button>`).join("");
-
-  function render() {
-    const q = search.value.trim().toLowerCase();
-    const shown = MENUS.filter((m) =>
-      (activeCat === "Semua" || m.cat === activeCat) &&
-      m.name.toLowerCase().includes(q));
-    grid.innerHTML = shown.map((m) => `
-      <figure class="menu-card">
-        <img src="${menuImg(m)}" alt="${m.name}" loading="lazy">
-        <figcaption><strong>${m.name}</strong><span>${m.cat}</span></figcaption>
-      </figure>`).join("");
-    empty.hidden = shown.length > 0;
-  }
-  filterRow.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-cat]"); if (!btn) return;
-    activeCat = btn.dataset.cat;
-    filterRow.querySelectorAll("button").forEach((b) =>
-      b.setAttribute("aria-pressed", String(b.dataset.cat === activeCat)));
-    render();
-  });
-  search.addEventListener("input", render);
-  render();
-})();
-
-/* ================= Nasi box: pilihan isi ================= */
-const NASIBOX = {
-  lauk: [
-    { name: "Ayam Bakar", color: 0xb5501f, file: "ayambkr" },
-    { name: "Ayam Geprek", color: 0xd98a2b, file: "ayamgp" },
-    { name: "Ayam Kampung", color: 0xc96a24, file: "ayamkp" },
-  ],
-  pendamping: [
-    { name: "Sambal + Lalapan", color: 0xe8501e, file: "tumiscm" },
-    { name: "Kerupuk", color: 0xf7ead0, file: "bakci" },
-    { name: "Buah", color: 0xffc93c, file: "lele" },
-  ],
-  sayur: [
-    { name: "Tumis Buncis", color: 0x4c8c4a, file: "tumisbcs" },
-    { name: "Tumis Kangkung", color: 0x3d7a44, file: "tumiskg" },
-    { name: "Sayur Sop", color: 0xe8a33d, file: "sop" },
-  ],
-};
-const nasiboxState = { lauk: 0, pendamping: 0, sayur: 0 };
-let nasiboxSceneApi = null;
-
-(function nasiboxUI() {
-  const summary = document.getElementById("nasiboxSummary");
-  const cta = document.getElementById("nasiboxCta");
-  document.querySelectorAll("[data-choice]").forEach((row) => {
-    const key = row.dataset.choice;
-    row.innerHTML = NASIBOX[key].map((opt, i) =>
-      `<button type="button" data-i="${i}" aria-pressed="${i === 0}">${opt.name}</button>`).join("");
-    row.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-i]"); if (!btn) return;
-      nasiboxState[key] = Number(btn.dataset.i);
-      row.querySelectorAll("button").forEach((b) =>
-        b.setAttribute("aria-pressed", String(b === btn)));
-      update();
-    });
-  });
-  function update() {
-    const pick = Object.keys(NASIBOX).map((k) => NASIBOX[k][nasiboxState[k]].name);
-    summary.innerHTML = `<strong>Isi pilihanmu:</strong> Nasi + ${pick.join(" + ")}.<br>
-      Cocok untuk acara kantor, arisan, dan pengajian — jumlah dan jadwal bisa diatur via WhatsApp.`;
-    cta.href = waLink(`Halo Warung Dapur21, saya mau tanya paket Nasi Box isi: Nasi + ${pick.join(" + ")}.`);
-    if (nasiboxSceneApi) nasiboxSceneApi.setFillings(nasiboxState);
-  }
-  update();
-})();
-
-/* ================= Paket tumpeng / catering ================= */
-const PAKET = [
-  { name: "Paket Nasi Box", text: "Nasi box untuk acara kantor, arisan, dan pengajian. Isi bisa dipilih: lauk ayam bakar/geprek/kampung, pendamping, dan sayur tumis. Racik kombinasimu di section Nasi Box Interaktif di atas, lalu kirim via WhatsApp." },
-  { name: "Tumpeng Spesial", text: "Tumpeng nasi kuning dengan lauk mengelilingi untuk syukuran dan ulang tahun. Ukuran dan lauk menyesuaikan kebutuhan acara — tanya detailnya via WhatsApp." },
-  { name: "Catering & Prasmanan", text: "Catering dan prasmanan masakan rumahan untuk acara keluarga maupun kantor di Bandung. Menu bisa disusun dari 16 menu dapur kami." },
-];
-let tumpengSceneApi = null;
-(function paketUI() {
-  const row = document.getElementById("paketRow");
-  const title = document.getElementById("paketTitle");
-  const text = document.getElementById("paketText");
-  const cta = document.getElementById("paketCta");
-  row.innerHTML = PAKET.map((p, i) =>
-    `<button type="button" data-i="${i}" aria-pressed="${i === 0}">${p.name}</button>`).join("");
-  window.__selectPaket = (i) => {
-    title.textContent = PAKET[i].name;
-    text.textContent = PAKET[i].text;
-    cta.href = waLink(`Halo Warung Dapur21, saya mau tanya ${PAKET[i].name}.`);
-    row.querySelectorAll("button").forEach((b, j) =>
-      b.setAttribute("aria-pressed", String(i === j)));
-    if (tumpengSceneApi) tumpengSceneApi.highlight(i);
-  };
-  row.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-i]");
-    if (btn) window.__selectPaket(Number(btn.dataset.i));
-  });
-  window.__selectPaket(1); // default: Tumpeng Spesial, sesuai judul section
-})();
-
-/* ================= Anatomi: daftar lapisan ================= */
-const LAYERS = [
-  { name: "Kerupuk", desc: "Renyah di atas, penutup wajibnya.", color: 0xf7ead0 },
-  { name: "Sambal bawang", desc: "Digeprek dadakan, level pedas bisa request.", color: 0xe8501e },
-  { name: "Ayam crispy", desc: "Digoreng garing lalu digeprek bersama sambal.", color: 0xd98a2b },
-  { name: "Nasi hangat", desc: "Pulen, baru matang dari dapur.", color: 0xfff7ea },
-  { name: "Lalapan segar", desc: "Timun, kemangi, dan kubis segar.", color: 0x4c8c4a },
-  { name: "Piring", desc: "Disajikan hangat, siap disantap.", color: 0xe8e2d6 },
-];
-(function layerList() {
-  document.getElementById("layerList").innerHTML = LAYERS.map((l, i) =>
-    `<li data-layer="${i}"><strong>${i + 1}. ${l.name}</strong><span>${l.desc}</span></li>`).join("");
-})();
-
-/* Anatomi: lapisan foto lingkaran HTML/CSS, slider memisahkan vertikal */
-(function anatomiUI() {
-  const stack = document.getElementById("anatomiStack");
-  const slider = document.getElementById("anatomiSlider");
-  const items = [...document.querySelectorAll("#layerList li")];
-  const discPhotos = ["bakci", "tumiscm", "ayamgp", "sotoayam", "tumiskg", null];
-  stack.innerHTML = LAYERS.map((l, i) => `
-    <div class="anatomi-disc${discPhotos[i] ? "" : " plate"}" data-disc="${i}" style="z-index:${LAYERS.length - i}">
-      <div class="disc-img">${discPhotos[i] ? `<img src="assets/menu/${discPhotos[i]}.jpg" alt="${l.name}">` : ""}</div>
-      <span class="anatomi-tag">${i + 1}. ${l.name}</span>
-    </div>`).join("");
-  const discs = [...stack.querySelectorAll(".anatomi-disc")];
-  function apply() {
-    const v = slider.value / 100;
-    discs.forEach((d, i) => {
-      const spread = (LAYERS.length - 1 - i) * v * 92 - v * 230;
-      const shrink = 1 - v * .16;
-      d.style.transform = `translateY(${spread}px) rotateX(${v * 52}deg) scale(${shrink})`;
-    });
-    const active = Math.min(LAYERS.length - 1, Math.floor(v * LAYERS.length));
-    items.forEach((li, i) => li.classList.toggle("active", v > 0 && i === LAYERS.length - 1 - active));
-    discs.forEach((d, i) => d.classList.toggle("active", v > 0 && i === LAYERS.length - 1 - active));
-  }
-  slider.addEventListener("input", apply); apply();
-})();
-
-/* ================= Prasmanan fallback (mobile) ================= */
-document.getElementById("prasmananFallback").innerHTML =
-  MENUS.map((m) => `<img src="${menuImg(m)}" alt="${m.name}" loading="lazy">`).join("");
-
-/* ================= Cursor trail bumbu (desktop) ================= */
-(function trail() {
-  if (reducedMotion || matchMedia("(pointer: coarse)").matches) return;
-  const canvas = document.getElementById("trail");
-  const ctx = canvas.getContext("2d");
-  let parts = [], last = 0;
-  const COLORS = ["#e8501e", "#ffc93c", "#7fb069", "#f06423"];
-  function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
-  addEventListener("resize", resize); resize();
-  addEventListener("pointermove", (e) => {
-    const now = performance.now();
-    if (now - last < 40 || parts.length > 60) return;
-    last = now;
-    parts.push({ x: e.clientX, y: e.clientY, vx: (Math.random() - .5) * .6,
-      vy: -0.6 - Math.random() * .8, r: 2.5 + Math.random() * 3.5,
-      life: 1, color: COLORS[Math.floor(Math.random() * COLORS.length)] });
-  });
-  (function loop() {
-    requestAnimationFrame(loop);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    parts = parts.filter((p) => p.life > 0);
-    for (const p of parts) {
-      p.x += p.vx; p.y += p.vy; p.life -= 0.022;
-      ctx.globalAlpha = Math.max(p.life, 0) * 0.75;
-      ctx.fillStyle = p.color;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-  })();
-})();
+const D21 = window.D21;
+const { MENUS, NASIBOX, reducedMotion, smallScreen } = D21;
+const nasiboxState = D21.nasiboxState;
 
 /* ================= Three.js: manajer scene =================
    Tiap scene lazy-init saat mendekat viewport, render pause saat
@@ -264,8 +16,23 @@ const HEAVY = new Set(["etalase", "prasmanan"]);
 const sceneFactories = {};
 const activeScenes = new Map();
 
+const SCENE_LABELS = {
+  etalase: "Etalase 3D interaktif Warung Dapur21. Seret untuk memutar, atau pakai tombol menu di bawahnya.",
+  nasibox: "Kotak nasi box 3D yang isinya berubah mengikuti pilihan lauk, pendamping, dan sayur",
+  prasmanan: "Meja prasmanan 3D berisi 16 piring menu yang disusuri kamera mengikuti guliran halaman",
+  tumpeng: "Tumpeng 3D berputar dikelilingi lauk. Klik lauk atau tombol paket untuk info paket acara.",
+  peta: "Peta 3D mini Warung Dapur21 dengan pin lokasi dan rute dari jalan utama",
+};
 function makeRenderer(stage, dprMax = 1.5) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  const label = SCENE_LABELS[stage.dataset.scene];
+  if (label) {
+    renderer.domElement.setAttribute("role", "img");
+    renderer.domElement.setAttribute("aria-label", label);
+  } else {
+    // Hero hanya partikel dekoratif di atas foto yang sudah ber-alt.
+    renderer.domElement.setAttribute("aria-hidden", "true");
+  }
   renderer.setPixelRatio(Math.min(devicePixelRatio, dprMax));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -329,11 +96,34 @@ function textTexture(text, bg, fg, w = 512, h = 160, size = 64) {
   return t;
 }
 const texLoader = new THREE.TextureLoader();
+const photoCache = new Map();
 function photoTexture(file, zoom = 1) {
+  const key = `${file}|${zoom}`;
+  if (photoCache.has(key)) return photoCache.get(key);
   const t = texLoader.load(`assets/menu/${file}.jpg`);
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   if (zoom > 1) { const k = 1 / zoom; t.repeat.set(k, k); t.offset.set((1 - k) / 2, (1 - k) / 2); }
+  photoCache.set(key, t);
   return t;
+}
+/* Klik sungguhan, bukan awal drag orbit: hanya picu bila pointer
+   nyaris tidak bergerak dan dilepas cepat. Mengembalikan cleanup. */
+function onTap(el, handler) {
+  let down = null;
+  const onDown = (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; };
+  const onUp = (e) => {
+    if (!down) return;
+    const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+    const dt = performance.now() - down.t;
+    down = null;
+    if (moved < 6 && dt < 500) handler(e);
+  };
+  el.addEventListener("pointerdown", onDown);
+  el.addEventListener("pointerup", onUp);
+  return () => {
+    el.removeEventListener("pointerdown", onDown);
+    el.removeEventListener("pointerup", onUp);
+  };
 }
 function makeSteam(scene, origin, count = 36, size = .3) {
   const pos = new Float32Array(count * 3);
@@ -402,6 +192,7 @@ sceneFactories.hero = (stage) => {
   }
 
   return {
+    scene, renderer, controls: null,
     resize() { const { w, h } = resize(); camera.aspect = w / h; camera.updateProjectionMatrix(); },
     tick(t, dt) {
       for (let i = 0; i < COUNT; i++) {
@@ -512,16 +303,16 @@ sceneFactories.etalase = (stage) => {
   ball(.13, MAT.oranye, 0, .66, 0, cloche);
   cyl(.3, .22, .28, MAT.oranye2, .68, .28, -.32, tray);
   cyl(.17, .14, .42, MAT.kuning, .72, .35, .38, tray);
-  tray.position.set(STATIONS[0].x, 2.57, 1.65);
+  tray.position.set(STATIONS[D21.etalaseIndex].x, 2.57, 1.65);
 
   // Tanpa label melayang 3D — info menu cukup di panel HTML.
 
-  let current = 0, targetX = STATIONS[0].x, lift = 0, idleTimer = 0, tourClock = 0;
+  let current = D21.etalaseIndex, targetX = STATIONS[current].x, lift = 0, idleTimer = 0, tourClock = current * 3.2;
   const title = document.getElementById("etalaseTitle");
   const text = document.getElementById("etalaseText");
   const buttons = [...stage.querySelectorAll("[data-etalase]")];
   function select(i, fromUser = true) {
-    current = i; targetX = STATIONS[i].x;
+    current = i; D21.etalaseIndex = i; targetX = STATIONS[i].x;
     title.textContent = STATIONS[i].name;
     text.textContent = `Stasiun ${i + 1} dari 3 — pesan via WhatsApp atau aplikasi antar.`;
     buttons.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
@@ -530,9 +321,14 @@ sceneFactories.etalase = (stage) => {
       idleTimer = setTimeout(() => { controls.autoRotate = !reducedMotion; }, 6000);
     }
   }
-  buttons.forEach((b) => b.addEventListener("click", () => select(Number(b.dataset.etalase))));
+  const buttonHandlers = buttons.map((b) => {
+    const h = () => select(Number(b.dataset.etalase));
+    b.addEventListener("click", h);
+    return [b, h];
+  });
+  select(current, false);
   const ray = new THREE.Raycaster(), pointer = new THREE.Vector2();
-  renderer.domElement.addEventListener("pointerdown", (e) => {
+  const removeTap = onTap(renderer.domElement, (e) => {
     const r = renderer.domElement.getBoundingClientRect();
     pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(pointer, camera);
@@ -540,6 +336,8 @@ sceneFactories.etalase = (stage) => {
   });
 
   return {
+    scene, renderer, controls,
+    dispose() { clearTimeout(idleTimer); removeTap(); buttonHandlers.forEach(([b, h]) => b.removeEventListener("click", h)); },
     resize() { const { w, h } = resize(); camera.aspect = w / h; camera.updateProjectionMatrix(); },
     tick(t, dt) {
       if (controls.autoRotate) {
@@ -551,71 +349,6 @@ sceneFactories.etalase = (stage) => {
       const moving = Math.abs(targetX - tray.position.x) > .05;
       lift += ((moving ? .34 : 0) - lift) * (1 - Math.exp(-dt / .22));
       cloche.position.y = .27 + lift;
-      steam(t);
-      controls.update();
-      renderer.render(scene, camera);
-    },
-  };
-};
-
-/* ---------- Scene: Anatomi Ayam Geprek (cakram foto asli) ---------- */
-sceneFactories.anatomi = (stage) => {
-  const { renderer, resize } = makeRenderer(stage);
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0c2a1e);
-  const camera = new THREE.PerspectiveCamera(38, 1, .1, 100);
-  camera.position.set(4.6, 4.4, 8.6);
-  baseLights(scene);
-  const controls = orbit(stage, camera, new THREE.Vector3(0, 1.7, 0), { speed: .35 });
-
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(7.5, 44),
-    new THREE.MeshStandardMaterial({ color: 0x123a2a, roughness: .95 }));
-  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-
-  // Cakram bertekstur foto asli per lapisan (bawah ke atas):
-  // piring, lalapan, nasi, ayam geprek, sambal, kerupuk
-  function disc(r, h, sideColor, photoFile) {
-    const g = new THREE.Group();
-    const side = new THREE.Mesh(new THREE.CylinderGeometry(r, r * .94, h, 48, 1, true),
-      new THREE.MeshStandardMaterial({ color: sideColor, roughness: .7 }));
-    side.castShadow = true; g.add(side);
-    const top = new THREE.Mesh(new THREE.CircleGeometry(r, 48),
-      photoFile
-        ? new THREE.MeshStandardMaterial({ map: photoTexture(photoFile), roughness: .5 })
-        : new THREE.MeshStandardMaterial({ color: sideColor, roughness: .7 }));
-    top.rotation.x = -Math.PI / 2; top.position.y = h / 2; top.receiveShadow = true; g.add(top);
-    const bottom = new THREE.Mesh(new THREE.CircleGeometry(r * .94, 48),
-      new THREE.MeshStandardMaterial({ color: sideColor, roughness: .8 }));
-    bottom.rotation.x = Math.PI / 2; bottom.position.y = -h / 2; g.add(bottom);
-    return g;
-  }
-  const defs = [
-    { y: .22, make: () => disc(2.45, .3, 0xe8e2d6, null) },        // piring
-    { y: .55, make: () => disc(2.05, .2, 0x2e6b4f, "tumiskg") },   // lalapan
-    { y: .9,  make: () => disc(1.95, .34, 0xfff7ea, "sotoayam") }, // nasi hangat
-    { y: 1.5, make: () => disc(1.9, .5, 0xd98a2b, "ayamgp") },     // ayam crispy geprek
-    { y: 2.05, make: () => disc(1.55, .24, 0xe8501e, "tumiscm") }, // sambal bawang
-    { y: 2.45, make: () => disc(1.35, .16, 0xf7ead0, "bakci") },   // kerupuk
-  ];
-  const groups = defs.map((d) => {
-    const g = d.make(); g.position.y = d.y; scene.add(g);
-    return { g, baseY: d.y };
-  });
-  const steam = makeSteam(scene, new THREE.Vector3(0, 2.9, 0), 24, .26);
-
-  const slider = document.getElementById("anatomiSlider");
-  const items = [...document.querySelectorAll("#layerList li")];
-  function apply() {
-    const v = slider.value / 100;
-    groups.forEach((grp, i) => { grp.g.position.y = grp.baseY + v * i * .8; });
-    const active = Math.min(LAYERS.length - 1, Math.floor(v * LAYERS.length));
-    items.forEach((li, i) => li.classList.toggle("active", v > 0 && i === LAYERS.length - 1 - active));
-  }
-  slider.addEventListener("input", apply); apply();
-
-  return {
-    resize() { const { w, h } = resize(); camera.aspect = w / h; camera.updateProjectionMatrix(); },
-    tick(t, dt) {
       steam(t);
       controls.update();
       renderer.render(scene, camera);
@@ -695,7 +428,7 @@ sceneFactories.nasibox = (stage) => {
     return { ...s, mat, top, topMat, pop: 0 };
   });
 
-  nasiboxSceneApi = {
+  D21.nasiboxSceneApi = {
     setFillings(state) {
       slots.forEach((slot) => {
         const opt = NASIBOX[slot.key][state[slot.key]];
@@ -706,10 +439,12 @@ sceneFactories.nasibox = (stage) => {
       });
     },
   };
-  nasiboxSceneApi.setFillings(nasiboxState);
+  D21.nasiboxSceneApi.setFillings(nasiboxState);
   slots.forEach((s) => { s.pop = 0; });
 
   return {
+    scene, renderer, controls,
+    dispose() { if (D21.nasiboxSceneApi) D21.nasiboxSceneApi = null; },
     resize() { const { w, h } = resize(); camera.aspect = w / h; camera.updateProjectionMatrix(); },
     tick(t, dt) {
       slots.forEach((slot) => {
@@ -806,6 +541,7 @@ sceneFactories.prasmanan = (stage) => {
   }
 
   return {
+    scene, renderer, controls: null,
     resize() { const { w, h } = resize(); camera.aspect = w / h; camera.updateProjectionMatrix(); },
     tick(t, dt) {
       const target = scrollProgress();
@@ -938,19 +674,21 @@ sceneFactories.tumpeng = (stage) => {
     color: 0xe8501e, size: .07, transparent: true, opacity: .55, depthWrite: false }));
   scene.add(bumbu);
 
-  let highlighted = 1;
-  tumpengSceneApi = { highlight(i) { highlighted = i; } };
+  let highlighted = D21.paketIndex;
+  D21.tumpengSceneApi = { highlight(i) { highlighted = i; } };
   const ray = new THREE.Raycaster(), pointer = new THREE.Vector2();
-  renderer.domElement.addEventListener("pointerdown", (e) => {
+  const removeTap = onTap(renderer.domElement, (e) => {
     const r = renderer.domElement.getBoundingClientRect();
     pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(pointer, camera);
     const hits = ray.intersectObjects(laukGroups, true);
     if (hits[0] && hits[0].object.userData.paket !== undefined)
-      window.__selectPaket(hits[0].object.userData.paket);
+      D21.selectPaket(hits[0].object.userData.paket);
   });
 
   return {
+    scene, renderer, controls,
+    dispose() { removeTap(); if (D21.tumpengSceneApi) D21.tumpengSceneApi = null; },
     resize() { const { w, h } = resize(); camera.aspect = w / h; camera.updateProjectionMatrix(); },
     tick(t, dt) {
       laukGroups.forEach((g, i) => {
@@ -1056,6 +794,7 @@ sceneFactories.peta = (stage) => {
   routeRing.rotation.x = Math.PI / 2; scene.add(routeRing);
 
   return {
+    scene, renderer, controls,
     resize() { const { w, h } = resize(); camera.aspect = w / h; camera.updateProjectionMatrix(); },
     tick(t, dt) {
       pin.position.y = 4.95 + Math.sin(t * 2) * .14;
@@ -1073,7 +812,40 @@ sceneFactories.peta = (stage) => {
   };
 };
 
-/* ================= Inisialisasi lazy + loop render ================= */
+/* ================= Inisialisasi lazy + loop render =================
+   Batas 3 renderer hidup sekaligus dan scene di-dispose 2,5 detik
+   setelah keluar viewport, supaya konteks WebGL tidak menumpuk
+   (browser membatasi jumlahnya, mobile paling dulu kena). Scene
+   yang kembali terlihat dibuat ulang dari state di window.D21. */
+const MAX_RENDERERS = 3;
+const DISPOSE_DELAY = 2500;
+const sharedMaterials = new Set(Object.values(MAT));
+
+function disposeScene(name) {
+  const entry = activeScenes.get(name);
+  if (!entry) return;
+  activeScenes.delete(name);
+  clearTimeout(entry.disposeTimer);
+  entry.ro?.disconnect();
+  const { api, stage } = entry;
+  try { api.dispose?.(); } catch (err) { console.warn(`Dispose scene ${name} bermasalah.`, err); }
+  const cachedTextures = new Set(photoCache.values());
+  api.scene?.traverse((obj) => {
+    obj.geometry?.dispose();
+    const mats = Array.isArray(obj.material) ? obj.material : obj.material ? [obj.material] : [];
+    for (const mat of mats) {
+      if (sharedMaterials.has(mat)) continue;
+      if (mat.map && !cachedTextures.has(mat.map)) mat.map.dispose();
+      mat.dispose();
+    }
+  });
+  api.controls?.dispose();
+  api.renderer?.dispose();
+  api.renderer?.forceContextLoss();
+  api.renderer?.domElement.remove();
+  stage.classList.remove("is-3d");
+}
+
 const clock = new THREE.Clock();
 function animate() {
   requestAnimationFrame(animate);
@@ -1087,20 +859,36 @@ const initObserver = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
     const stage = entry.target;
     const name = stage.dataset.scene;
-    if (entry.isIntersecting && !activeScenes.has(name)) {
-      if (HEAVY.has(name) && (smallScreen() || reducedMotion)) return; // fallback tetap tampil
+    const rec = activeScenes.get(name);
+    if (entry.isIntersecting) {
+      if (rec) {
+        rec.visible = true;
+        clearTimeout(rec.disposeTimer);
+        return;
+      }
+      if (reducedMotion) return; // fallback HTML tetap tampil
+      if (HEAVY.has(name) && smallScreen()) return;
+      // Jaga batas renderer: buang scene tersembunyi tertua dulu.
+      while (activeScenes.size >= MAX_RENDERERS) {
+        const hidden = [...activeScenes.entries()].find(([, e]) => !e.visible);
+        if (!hidden) break;
+        disposeScene(hidden[0]);
+      }
       try {
         const api = sceneFactories[name](stage);
         stage.classList.add("is-3d");
         api.resize();
-        new ResizeObserver(() => api.resize()).observe(stage);
-        activeScenes.set(name, { api, visible: true });
+        const ro = new ResizeObserver(() => api.resize());
+        ro.observe(stage);
+        activeScenes.set(name, { api, stage, ro, visible: true, disposeTimer: 0 });
       } catch (err) {
         console.warn(`Scene ${name} gagal dibuat, fallback dipakai.`, err);
       }
+    } else if (rec) {
+      rec.visible = false;
+      clearTimeout(rec.disposeTimer);
+      rec.disposeTimer = setTimeout(() => disposeScene(name), DISPOSE_DELAY);
     }
-    const rec = activeScenes.get(name);
-    if (rec) rec.visible = entry.isIntersecting;
   });
 }, { rootMargin: "240px 0px" });
 
